@@ -25,6 +25,9 @@ simcons_pds <- simcons_pds %>%
 simcons_oth <- simcons_oth %>%
   left_join(data.rec %>% select(hhid, state, urb), by = "hhid")
 
+simcons_food <- simcons_food %>%
+  left_join(data.rec %>% select(hhid, state, urb), by = "hhid")
+
 # Missing values report
 missing_report.match <- simcons_match %>%
   summarise(across(everything(), ~ mean(is.na(.)) * 100)) %>%
@@ -50,10 +53,12 @@ sim_data_match <- list()
 sim_data_pred <- list()
 sim_data_pds <- list()
 sim_data_oth <- list()
+sim_data_food <- list()
 hhid_match <- list()
 hhid_pred <- list()
 hhid_pds <- list()
 hhid_oth <- list()
+hhid_food <- list()
 
 
 # Group state-sector data using lists
@@ -78,6 +83,9 @@ foreach (i = c(1:25, 27:37)) %do% {
     oth_filtered <- simcons_oth %>%
       filter(state == i & urb == a)
     
+    food_filtered <- simcons_food %>%
+      filter(state == i & urb == a)
+    
     # Decide whether this state-sector combination exists in the simulated data
     has_obs <- nrow(match_filtered) > 0 &
       nrow(original_filtered)  > 0 
@@ -92,6 +100,7 @@ foreach (i = c(1:25, 27:37)) %do% {
         pred_filtered     <- simcons_pred %>% filter(state == i)
         pds_filtered      <- simcons_pds %>% filter(state == i)
         oth_filtered      <- simcons_oth %>% filter(state == i)
+        food_filtered     <- simcons_food %>% filter(state == i)
       }
     }
     
@@ -121,6 +130,12 @@ foreach (i = c(1:25, 27:37)) %do% {
     sim_data_oth[[key]] <- oth_filtered %>%
       select(starts_with("oth_")) %>%
       as.matrix()
+    
+    # Food Share
+    hhid_food[[key]] <- food_filtered$hhid
+    sim_data_food[[key]] <- food_filtered %>%
+      select(starts_with("food_")) %>%
+      as.matrix()
   }
 }
 
@@ -129,6 +144,7 @@ sel_predictions_match <- list()
 sel_predictions_pred <- list()
 sel_predictions_pds <- list()
 sel_predictions_oth <- list()
+sel_predictions_food <- list()
 closest_index_match <- list()
 closest_index_pred <- list()
 
@@ -161,6 +177,11 @@ for (key in names(original_data)) {
     oth = sim_data_oth[[key]][, closest_index_match[[key]]]
   )
   
+  sel_predictions_food[[key]] <- data.frame(
+    hhid = hhid_food[[key]],  # Merge with hhid
+    food = sim_data_food[[key]][, closest_index_match[[key]]]
+  )
+  
   sel_predictions_pred[[key]] <- data.frame(
     hhid = hhid_pred[[key]],  # Merge with hhid
     mpce_sp_def_ind = sim_data_pred[[key]][, closest_index_pred[[key]]]
@@ -172,6 +193,7 @@ final_match_df <- do.call(rbind, sel_predictions_match)  # Merge all into a data
 final_pred_df <- do.call(rbind, sel_predictions_pred)  
 final_pds_df <- do.call(rbind, sel_predictions_pds)
 final_oth_df <- do.call(rbind, sel_predictions_oth)
+final_food_df <- do.call(rbind, sel_predictions_food)
 
 closest_index_match <- unlist(closest_index_match)
 closest_index_pred <- unlist(closest_index_pred)
@@ -196,6 +218,7 @@ write_dta(data.rec2,paste(datapath,
 data.rec2=merge(data.rec,final_match_df,by="hhid",all.x = TRUE)
 data.rec2=merge(data.rec2,final_pds_df,by="hhid",all.x = TRUE)
 data.rec2=merge(data.rec2,final_oth_df,by="hhid",all.x = TRUE)
+data.rec2=merge(data.rec2,final_food_df,by="hhid",all.x = TRUE)
 
 write_dta(data.rec2,paste(datapath,
       "/Data/Stage 1/Final/Imputed_PLFS_23_match.dta",sep=""))

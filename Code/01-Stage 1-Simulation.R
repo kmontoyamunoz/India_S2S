@@ -63,6 +63,8 @@ formula.mod.b <- as.formula(paste("consumption_pc ~",
   simcons_pds=subset(data.rec,sel=c(hhid))
   #other_cash
   simcons_oth=subset(data.rec,sel=c(hhid))
+  #food_share
+  simcons_food=subset(data.rec,sel=c(hhid))
   #R squared
   r2=c()
   md=c()
@@ -200,8 +202,12 @@ formula.mod.b <- as.formula(paste("consumption_pc ~",
   fA.wrnd.o = fA.wrnd[,c("hhid","other_cash")]
   names(fA.wrnd.o)[2]=paste("oth_",j,sep="")
   simcons_oth=merge(simcons_oth,fA.wrnd.o,by="hhid")
+  #share_food
+  fA.wrnd.f = fA.wrnd[,c("hhid","share_food")]
+  names(fA.wrnd.f)[2]=paste("food_",j,sep="")
+  simcons_food=merge(simcons_food,fA.wrnd.f,by="hhid")
   
-  rm(samp.atemp,samp.btemp,fA.wrnd.c,fA.wrnd.p,fA.wrnd.o,rnd.2)
+  rm(samp.atemp,samp.btemp,fA.wrnd.c,fA.wrnd.p,fA.wrnd.o,fA.wrnd.f,rnd.2)
   }
 
 #stopCluster(cl)
@@ -265,6 +271,16 @@ write.csv(simcons_oth,file=paste(datapath,
 saveRDS(simcons_oth,file=paste(datapath,
                                "/Data/Stage 1/Final/Simulations23_oth_",sim,".rds",sep=""))
 
+#Ensembles food share
+simcons_food$food_mean=apply(simcons_food[,-1],
+                           1,mean,na.rm=TRUE)
+simcons_food$food_median=apply(simcons_food[,-1],
+                             1,median,na.rm=TRUE)
+write.csv(simcons_food,file=paste(datapath,
+                                 "/Data/Stage 1/Final/Simulations23_food_",sim,".csv",sep=""),
+          row.names = FALSE)
+saveRDS(simcons_food,file=paste(datapath,
+                               "/Data/Stage 1/Final/Simulations23_food_",sim,".rds",sep=""))
 
 #Ensemble coefficients
 coefs$coef=apply(coefs, 1,mean,na.rm=TRUE)

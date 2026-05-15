@@ -10,7 +10,7 @@
 rm(list=ls())
 
 #renv::init()
-renv::restore()
+#renv::restore()
 # Check intallation of required packages
 packages <- c(
   "StatMatch", "survey", "questionr", "reldist", "glmnet", "useful",
@@ -41,8 +41,8 @@ if (length(missing_pkgs)) {
 lapply(packages, require, character.only = TRUE)
 
 # Set paths
-path <- "C:/Users/wb553773/GitHub/India_S2S"
-datapath <- "C:/Users/wb553773/OneDrive - WBG/Stats Team/IND S2S imputation/Reproducibility package 2023"
+path <- "C:/Users/wb520054/OneDrive - WBG/02_SAR Stats Team/India_S2S_SP2023"
+datapath <- "C:/Users/wb520054/OneDrive - WBG/02_SAR Stats Team/India_S2S_SP2023"
 
 # Set global parameters
 
@@ -60,7 +60,7 @@ seed = 1729
 
 # Matching parameters stage 1
 X.mtc1=c("ymatch","hh_size","hh_head_age") # nearest neighbor search variables
-don.vars1=c("pds","other_cash","mpce_sp_def_ind") #variables to be imputed
+don.vars1=c("pds","other_cash","mpce_sp_def_ind","share_food") #variables to be imputed
 
 # Matching parameters stage 2
 X.mtc2=c("ymatch","hh_size","hhb_year") # nearest neighbor search variables

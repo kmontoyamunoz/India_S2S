@@ -43,7 +43,7 @@ data.rec=na.omit(data.rec)
 #####Prepare donor survey#####
 
 data.don=read_dta(paste(datapath,
-                        "/Data/Stage 1/Cleaned/HCES23_s2s.dta",sep="")) 
+                        "/Data/Stage 1/Cleaned/HCES23_s2s_food.dta",sep="")) 
 #create sequential Ids
 data.don$hidseq=seq(1:nrow(data.don))
 
